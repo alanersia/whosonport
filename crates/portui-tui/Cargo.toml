@@ -1,0 +1,21 @@
+[package]
+name = "portui-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+arboard.workspace = true
+async-trait.workspace = true
+crossterm.workspace = true
+portui-core = { version = "=0.1.0", path = "../portui-core" }
+portui-project = { version = "=0.1.0", path = "../portui-project" }
+ratatui.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+time.workspace = true

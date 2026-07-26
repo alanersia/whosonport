@@ -1,0 +1,12 @@
+[package]
+name = "portui-conflict"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+portui-core = { version = "=0.1.0", path = "../portui-core" }
+thiserror.workspace = true
+
+[lints]
+workspace = true

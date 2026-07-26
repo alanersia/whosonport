@@ -1,0 +1,17 @@
+[package]
+name = "portui-project"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+portui-config = { version = "=0.1.0", path = "../portui-config" }
+portui-core = { version = "=0.1.0", path = "../portui-core" }
+thiserror.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

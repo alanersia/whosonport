@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  create:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+
+  unix:
+    needs: create
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target_name: linux-x86_64
+          - os: ubuntu-24.04-arm
+            target_name: linux-aarch64
+          - os: macos-13
+            target_name: macos-x86_64
+          - os: macos-14
+            target_name: macos-aarch64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: rustup toolchain install stable --profile minimal
+      - run: rustup default stable
+      - run: cargo build --release --locked --package portui
+      - run: tar -C target/release -czf "portui-${{ github.ref_name }}-${{ matrix.target_name }}.tar.gz" portui
+      - run: sha256sum "portui-${{ github.ref_name }}-${{ matrix.target_name }}.tar.gz" > "portui-${{ github.ref_name }}-${{ matrix.target_name }}.tar.gz.sha256"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "portui-${{ github.ref_name }}-${{ matrix.target_name }}.tar.gz" "portui-${{ github.ref_name }}-${{ matrix.target_name }}.tar.gz.sha256"
+
+  windows:
+    needs: create
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: rustup toolchain install stable --profile minimal
+      - run: rustup default stable
+      - run: cargo build --release --locked --package portui
+      - shell: pwsh
+        run: |
+          $archive = "portui-${{ github.ref_name }}-windows-x86_64.zip"
+          Compress-Archive target/release/portui.exe $archive
+          (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower() + "  " + $archive | Out-File "$archive.sha256" -Encoding ascii
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload $env:GITHUB_REF_NAME "portui-${{ github.ref_name }}-windows-x86_64.zip" "portui-${{ github.ref_name }}-windows-x86_64.zip.sha256"
